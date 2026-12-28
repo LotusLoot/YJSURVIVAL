@@ -193,10 +193,12 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;min-height:32px;fo
   <div class="top"><label id="who">이름<input id="nick" maxlength="8" placeholder="이름을 적어요" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><button id="mute"></button></div>
   <div id="cont" hidden><button class="btn" id="contB" style="width:100%;font-size:20px;min-height:58px;line-height:1.25">이어하기<small id="contT"></small></button><p class="note" style="margin:8px 0">새로 출전하면 하던 판은 사라져요.</p></div>
   <button class="btn" id="start" style="width:100%;font-size:20px;min-height:58px">시작</button>
-  <button class="btn sub" id="duelB" style="width:100%;margin-top:10px" hidden>친구와 대결</button>
+  <div id="lb2"><button class="btn sub" id="duelB" hidden>친구와 대결</button><button class="btn sub" id="accB" hidden>구글 로그인</button></div>
 </section>
 <style>
 #setup{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);max-height:calc(100dvh - 46px);overflow-y:auto;border-bottom:0;box-shadow:none;padding:14px 16px 0}
+#lb2{display:flex;gap:8px;margin-top:10px}#lb2 .btn{flex:1;padding-inline:6px}#accB.warn{background:var(--gold)}
+#accX p{margin:0 0 14px;font-size:15px}#accX .err{background:var(--ink);color:#fff;padding:8px 10px}#accX .ch{display:block;width:100%;text-align:left;font-weight:400;font-size:15px;line-height:1.4;margin-bottom:12px;padding:10px 14px}#accX .ch strong{display:block;font-size:17px}
 #contT{display:block;font-size:14px;font-weight:400}
 #setup h2.t{margin:0 0 8px;font-size:20px;line-height:1.2}#setup h2.t small{font-size:14px;font-weight:400}
 :is(#maps,#dmaps){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}:is(#maps,#dmaps).four{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -275,6 +277,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;min-height:32px;fo
 <div id="show" class="veil" hidden></div>
 <div id="level" class="veil" hidden><div class="box panel"><h2>레벨업! 하나를 골라요</h2><div id="cards"></div></div></div>
 <div id="pause" class="veil" hidden><div class="box panel" style="max-width:520px;max-height:92dvh;overflow-y:auto"><h2>잠깐 멈춤</h2><div class="rows" id="prow"></div><div class="acts"><button class="btn sub" id="quit">그만하기</button><button class="btn" id="resume">계속하기</button></div></div></div>
+<div id="acc" class="veil" hidden><div class="box panel" id="accX" style="max-width:460px"></div></div>
 <div id="over" class="veil" hidden><div class="box panel" style="max-width:520px"><h2 id="ot"></h2><p id="wn" style="margin:-6px 0 12px;text-align:center;font-weight:700;color:#b02a35"></p><div id="nums"></div><div id="rew"></div><ul id="got"></ul><button class="btn sub" id="pullB" style="width:100%;margin-bottom:12px"></button><div class="rows" id="orow"></div><div class="acts"><button class="btn sub" id="homeB">홈</button><button class="btn sub" id="relobby">다시 고르기</button><button class="btn" id="again">다시 하기</button></div></div></div>
 
 <script>
@@ -1632,10 +1635,10 @@ const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[nu
 const PUB=/\.github\.io$/.test(location.hostname);
 let test=!PUB&&store.get('testmode',false),SV;
 function loadSave(){SV=Object.assign(blank(),store.get(test?'save-t':'save',null)||(test?{gold:60000,gem:3000,star:6000,mats:{goo:60,bark:60,pearl:60,sting:60,rune:60},heart:2,shard:3}:{}));SV.mats={goo:0,bark:0,pearl:0,sting:0,rune:0,...SV.mats};if(!SV.mw.sea&&Object.keys(store.get('best',{})).some(k=>k.startsWith('sea')))SV.mw.sea=1;if(!test&&SV.boss&&!SV.win.normal&&store.get('best',{})[360])SV.win.normal=1}
-function keep(){store.set(test?'save-t':'save',SV)}
+function keep(){store.set(test?'save-t':'save',SV);clDirty()}
 loadSave();
 // 온라인 대결에 쓰는 Firebase. 이 값은 공개돼도 괜찮고, 막는 일은 database.rules.json이 한다. 비어 있으면 대결 단추가 숨는다
-const FB=PUB||location.protocol==='file:'?{key:'AIzaSyAmxGG2etyRiGcV3XnmBO_v19MrSU_2my4',db:'https://yjsurvival-default-rtdb.asia-southeast1.firebasedatabase.app'}:{key:'',db:''};let DU=null;const fair=()=>!!(DU&&DU.on);
+const FB=PUB||location.protocol==='file:'?{key:'AIzaSyAmxGG2etyRiGcV3XnmBO_v19MrSU_2my4',db:'https://yjsurvival-default-rtdb.asia-southeast1.firebasedatabase.app',dom:'yjsurvival.firebaseapp.com'}:{key:'',db:''};let DU=null,clWait=null,clAsk=null;const fair=()=>!!(DU&&DU.on);
 const own=id=>test||!!SV.own[id],lvS=k=>fair()?0:SV.st[k]||0,awL=id=>fair()?0:SV.aw[id]||0,gearL=k=>!fair()&&SV.eq.includes(k)?SV.gear[k]||0:0;
 const ownN=()=>Object.keys(SV.own).length,slots=()=>fair()?4:4+lvS('slot')+(ownN()>=10?1:0);
 const srcOf=id=>TOP.includes(id)?'top':MID.includes(id)?'mid':SHOP[id]?'shop':COND[id]?'cond':id==='pistol'?'base':'hide';
@@ -2427,7 +2430,7 @@ function start(){if(!nick||!difOpen(dif)||(!mapOpen(map)&&!(test&&map==='temple'
 // 시험 모드에서 포세이돈을 바로 시험할 때: 무작위로 키워서 시작한다
 function quickTemple(){G.map='atl';for(let i=0;i<60;i++){const u=options().filter(o=>o.t!=='heal');if(i<30&&i%2===0){const o=partOpts()[0];if(o){G.parts[o.id]=(G.parts[o.id]||0)+1;tune()}}else if(i<34){const o=pick(u);if(o.t==='up'){DEF[o.id].ups[o.i].f(G.w[o.id].s);G.w[o.id].lvl++}else if(o.t==='new'||o.t==='dup')addWeapon(o.id);else if(o.t==='hone')G.hone*=1.08}}
   G.lv=30;G.need=need(30);G.t=G.dur;G.rw=null;$('ban').hidden=true;G.synN=[];enterTemple()}
-function lobby(){for(const i of['hud','over','pause','level','setup','duel'])$(i).hidden=true;$('again').hidden=false;$('relobby').textContent='다시 고르기';$('duelB').hidden=!FB.key;$('nav').hidden=$('purse').hidden=false;sel=sel.filter(own).slice(0,slots());if(!sel.length)sel=['pistol'];fresh(true);mode='lobby';goTab('go')}
+function lobby(){for(const i of['hud','over','pause','level','setup','duel'])$(i).hidden=true;$('again').hidden=false;$('relobby').textContent='다시 고르기';$('duelB').hidden=!FB.key;$('nav').hidden=$('purse').hidden=false;sel=sel.filter(own).slice(0,slots());if(!sel.length)sel=['pistol'];fresh(true);mode='lobby';goTab('go');if(clWait){clWait=null;clSync()}else if(clAsk)openAcc()}
 function paintLobby(){
   $('picks').innerHTML=IDS.filter(i=>!DEF[i].hide||test||SV.own[i]).map(id=>{const i=sel.indexOf(id);return`<button data-id="${id}" aria-label="${DEF[id].n}" class="${own(id)?'':'off'} ${i>=0?'on':''} ${i===0?'main':''} ${see===id?'see':''}" aria-pressed="${i>=0}">${i===0?'<em>주</em>':i>0?`<em>${i+1}</em>`:''}<img src="${icon(id)}" alt=""></button>`}).join('');
   $('mx').textContent=`1~${slots()}개`;const d=DEF[see],on=sel.indexOf(see);
@@ -2464,9 +2467,9 @@ const LIVES=3,ATK={swarm:{n:'떼 보내기',t:'적 한 무리가 에워싸요'},
 const atkI={};function atkIcon(k){if(!atkI[k]){const c={swarm:()=>S.bat[0],elite:()=>S.elite,slow:()=>S.mGoo,rain:ballS,dark:()=>art(26,20,a=>{const R=['#2a2744','#46427a','#6c68a8'];a.ell(8,12,7,6,R);a.ell(18,12,7,6,R);a.ell(13,8,8,7,R);a.poly([[12,12],[17,12],[14,16],[17,16],[10,20],[12,16],[9,16]],['#ffcf4a'],{ol:INK})})}[k]();atkI[k]=c.toDataURL()}return atkI[k]}
 // ---- Firebase REST
 const net={tok:'',uid:'',exp:0,
-  async auth(){if(net.tok&&Date.now()<net.exp-6e5)return;const s=store.get('fb',null),J=async(u,b,h)=>{const r=await fetch(u+'?key='+FB.key,{method:'POST',headers:{'Content-Type':h},body:b});if(!r.ok)throw new Error('로그인이 안 돼요. Firebase에서 익명 로그인이 켜져 있는지 확인해 봐요.');return r.json()};
-    let d=null;if(s&&s.rt)try{d=await J(FB.tk||'https://securetoken.googleapis.com/v1/token','grant_type=refresh_token&refresh_token='+encodeURIComponent(s.rt),'application/x-www-form-urlencoded');net.tok=d.id_token;net.uid=d.user_id;store.set('fb',{rt:d.refresh_token})}catch{d=null}
-    if(!d){d=await J(FB.id||'https://identitytoolkit.googleapis.com/v1/accounts:signUp','{"returnSecureToken":true}','application/json');net.tok=d.idToken;net.uid=d.localId;store.set('fb',{rt:d.refreshToken})}net.exp=Date.now()+36e5},
+  async auth(){if(net.tok&&Date.now()<net.exp-6e5)return;const s=store.get('fb',null),J=async(u,b,h)=>{const r=await fetch(u+'?key='+FB.key,{method:'POST',headers:{'Content-Type':h},body:b});return r.ok?r.json():null};
+    let d=null;if(s&&s.rt){d=await J(FB.tk||'https://securetoken.googleapis.com/v1/token','grant_type=refresh_token&refresh_token='+encodeURIComponent(s.rt),'application/x-www-form-urlencoded');if(d){net.tok=d.id_token;net.uid=d.user_id;store.set('fb',{...s,rt:d.refresh_token})}else if(s.g){gLogout();throw new Error('구글 로그인이 풀렸어요. 다시 로그인해 봐요.')}}
+    if(!d){d=await J(FB.id||'https://identitytoolkit.googleapis.com/v1/accounts:signUp','{"returnSecureToken":true}','application/json');if(!d)throw new Error('로그인이 안 돼요. Firebase에서 익명 로그인이 켜져 있는지 확인해 봐요.');net.tok=d.idToken;net.uid=d.localId;store.set('fb',{rt:d.refreshToken})}net.exp=Date.now()+36e5},
   url:p=>`${FB.db}/${p}.json?auth=${net.tok}`,
   async req(m,p,v,keep){const r=await fetch(net.url(p),{method:m,body:v===undefined?undefined:JSON.stringify(v),keepalive:!!keep});if(!r.ok)throw new Error(r.status===401||r.status===403?'deny':'net');return m==='DELETE'?null:r.json()},
   // 한 방을 계속 지켜본다: 바뀐 곳만 와서 나무에 합친다
@@ -2554,6 +2557,46 @@ $('duel').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled
 $('atk').addEventListener('pointerdown',e=>{e.preventDefault();duFire()});
 addEventListener('pagehide',()=>{if(DU)duLeave(true)});
 if(FB.key&&/^#[A-Za-z0-9]{4}$/.test(location.hash)){duIn=location.hash.slice(1).toUpperCase();setTimeout(()=>{if(nick)openDuel()},0)}
+/* ===== 13. 구글 로그인: 기기를 바꿔도 기록을 이어받는다 =====
+   saves/{uid} = {r: 몇 번째 저장, t: 시각, v: 기기, k: 그때의 바뀐 시각, d: 기록 글자}
+   r은 하나씩만 늘 수 있어서(규칙), 오래된 기기가 새 기록을 덮어쓰지 못한다 */
+const SDKV='https://www.gstatic.com/firebasejs/13.5.1/',INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\//i.test(navigator.userAgent),DEV=store.get('dev','')||(()=>{const d=Array.from({length:10},()=>ODD[R()*ODD.length|0]).join('');store.set('dev',d);return d})();
+const gacc=()=>{const s=store.get('fb',null);return s&&s.g?s:null};
+let gGo=null,gLoad=null,clBusy=false,clErr='',clT=0;
+function gPrep(){if(gGo||gLoad)return;gLoad=Promise.all([import(SDKV+'firebase-app.js'),import(SDKV+'firebase-auth.js')]).then(([a,b])=>{const auth=b.initializeAuth(a.initializeApp({apiKey:FB.key,authDomain:FB.dom}),{persistence:b.inMemoryPersistence,popupRedirectResolver:b.browserPopupRedirectResolver});
+  gGo=async()=>{const p=new b.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=(await b.signInWithPopup(auth,p)).user;return{rt:u.refreshToken,uid:u.uid,n:u.displayName||'',tok:await u.getIdToken()}};paintAcc()}).catch(()=>{gLoad=null;clErr='구글 로그인을 불러오지 못했어요. 인터넷을 확인해 봐요.';paintAcc()})}
+const GERR={'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/user-cancelled':'','auth/popup-blocked':'로그인 창이 막혔어요. 팝업을 허용하고 다시 눌러 봐요.','auth/unauthorized-domain':'Firebase의 승인된 도메인에 이 주소가 없어요.','auth/operation-not-allowed':'Firebase에서 Google 로그인이 꺼져 있어요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 해 봐요.'};
+async function gLogin(){if(!gGo||clBusy)return;clErr='';try{const u=await gGo();net.tok=u.tok;net.uid=u.uid;net.exp=Date.now()+33e5;store.set('fb',{rt:u.rt,g:1,n:u.n});paintAcc();await clSync()}catch(e){clErr=e.code in GERR?GERR[e.code]:'로그인하지 못했어요. 다시 해 봐요.'}paintAcc()}
+function gLogout(){store.set('fb',null);net.tok='';net.uid='';net.exp=0;clAsk=null;clErr='';paintAcc()}
+const clPack=()=>JSON.stringify({sv:SV,best:store.get('best',{}),nick,sel}),clBody=r=>({r,t:TS,v:DEV,k:store.get('clD',0),d:clPack()});
+function clDirty(){if(test)return;store.set('clD',Date.now());if(!gacc()||clAsk)return;clearTimeout(clT);clT=setTimeout(clSync,4000)}
+const clMine=()=>{const l=store.get('cl',null);return l&&l.u===net.uid?l:null};
+async function clUp(r){const b=clBody(r),u=net.uid;await net.req('PUT','saves/'+u,b);store.set('cl',{u,r,k:b.k})}
+async function clSync(){if(test||!FB.key||!gacc()||clBusy||clAsk)return;clBusy=true;clearTimeout(clT);clErr='';paintAcc();try{await net.auth();const c=await net.req('GET','saves/'+net.uid);let m=clMine();const now=store.get('clD',0);
+    // 창을 닫으면서 보낸 내 저장이면 그 번호를 따라간다
+    if(c&&m&&c.r>m.r&&c.v===DEV){m={u:net.uid,r:c.r,k:c.k};store.set('cl',m)}
+    const dirty=!m||now!==m.k,blankSave=!SV.runs&&!SV.pulls;
+    if(!c)await clUp(1);else if(m&&m.r===c.r){if(dirty)await clUp(c.r+1)}else if(m?!dirty:blankSave)clTake(c);else clAsk=c}
+  catch(e){clErr=e.message==='deny'?'기록을 저장할 권한이 없어요. Firebase 규칙을 새로 게시해야 해요.':duMsg(e)}clBusy=false;paintAcc();if(clAsk&&mode==='lobby')openAcc()}
+// 구글에 있는 기록을 이 기기로 가져온다. 판 중이면 홈에 돌아왔을 때 한다
+function clTake(c){if(mode!=='lobby'||!$('duel').hidden){clWait=c;return}clWait=null;let o;try{o=JSON.parse(c.d);if(!o.sv||typeof o.sv!=='object')throw 0}catch{clErr='구글에 있는 기록을 읽지 못했어요.';return}
+  store.set('save',o.sv);store.set('best',o.best||{});if(o.nick){nick=String(o.nick).slice(0,8);store.set('nick',nick);$('nick').value=nick}loadSave();sel=(Array.isArray(o.sel)?o.sel:[]).filter(i=>DEF[i]&&own(i)).slice(0,slots());if(!sel.length)sel=['pistol'];store.set('sel',sel);if(!difOpen(dif))dif='normal';if(!mapOpen(map)||!minOk(map,dif))map='grass';dseen=dif;mseen=map;see=sel[0];store.set('cl',{u:net.uid,r:c.r,k:store.get('clD',0)});const s=$('setup').hidden;purse();if(s){const t=tab;lobby();goTab(t)}else{fresh(true);paintLobby()}}
+async function clPick(cloud){const c=clAsk;if(!c||clBusy)return;clAsk=null;if(cloud){clTake(c);paintAcc();return}clBusy=true;paintAcc();try{await net.auth();await clUp(c.r+1)}catch(e){clAsk=c;clErr=duMsg(e)}clBusy=false;paintAcc()}
+function clBye(){if(test||!FB.key||!gacc()||clAsk||clBusy||!net.tok||Date.now()>net.exp-6e5)return;const m=clMine();if(!m||m.k===store.get('clD',0))return;navigator.sendBeacon(net.url('saves/'+net.uid)+'&x-http-method-override=PUT',JSON.stringify(clBody(m.r+1)))}
+// ---- 화면
+const clSum=(sv,n)=>`${esc(n||'이름 없음')}, 판 ${(sv.runs||0).toLocaleString()}번, 무기 ${Object.keys(sv.own||{}).length}개, 골드 ${(sv.gold||0).toLocaleString()}`;
+function openAcc(){$('acc').hidden=false;if(!gacc())gPrep();paintAcc()}
+function paintAcc(){const a=gacc(),b=$('accB');b.hidden=!FB.key;b.textContent=!a?'구글 로그인':clAsk?'기록 고르기':clErr?'저장 안 됨':clBusy?'저장하는 중':'기록 저장됨';b.classList.toggle('warn',!!(a&&(clAsk||clErr)));if($('acc').hidden)return;
+  const er=clErr?`<p class="err" role="alert">${esc(clErr)}</p>`:'';let h;
+  if(clAsk){let o={sv:{}};try{o=JSON.parse(clAsk.d)}catch{}const d=new Date(clAsk.t);h=`<h2>어느 기록으로 할까요?</h2><p>이 기기와 구글에 다른 기록이 있어요. 고르지 않은 기록은 사라져요.</p>${er}<button class="btn sub ch" data-a="mine"><strong>이 기기 기록</strong>${clSum(SV,nick)}</button><button class="btn sub ch" data-a="cloud"><strong>구글에 있는 기록</strong>${clSum(o.sv,o.nick)}<br>${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${d.getMinutes()}분에 저장</button><div class="acts"><button class="btn sub" data-a="x">나중에</button></div>`}
+  else if(a)h=`<h2>구글 로그인</h2><p><b></b> 계정에 기록이 저장돼요. 다른 기기에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>${er}<div class="acts"><button class="btn sub" data-a="out">로그아웃</button>${clErr?'<button class="btn sub" data-a="again">다시 저장</button>':''}<button class="btn" data-a="x">닫기</button></div>`;
+  else if(INAPP)h=`<h2>구글 로그인</h2><p>카카오톡 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 이 주소를 열어 주세요.</p><div class="acts"><button class="btn sub" data-a="x">닫기</button>${/KAKAOTALK/i.test(navigator.userAgent)?'<button class="btn" data-a="ext">브라우저로 열기</button>':''}</div>`;
+  else h=`<h2>구글 로그인</h2><p>로그인하면 기록이 구글 계정에 저장돼요. 기기를 바꾸거나 브라우저 기록을 지워도 안 사라져요. 로그인하지 않아도 게임은 그대로 할 수 있어요.</p>${er}<div class="acts"><button class="btn sub" data-a="x">닫기</button><button class="btn" data-a="in" ${gGo?'':'disabled'}>${gGo?'구글로 로그인':'준비하는 중'}</button></div>`;
+  $('accX').innerHTML=h;const n=$('accX').querySelector('p b');if(a&&!clAsk&&n)n.textContent=a.n||'구글'}
+$('accB').onclick=openAcc;
+$('acc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='x')$('acc').hidden=true;if(a==='in')gLogin();if(a==='out')gLogout();if(a==='again')clSync();if(a==='mine')clPick(false);if(a==='cloud')clPick(true);if(a==='ext')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+addEventListener('pagehide',clBye);document.addEventListener('visibilitychange',()=>{if(document.hidden)clBye();else if(mode==='lobby')clSync()});
+paintAcc();if(gacc())setTimeout(clSync,300);
 
 // 만드는 사람용 시험 모드
 let taps=[];$('logo').onclick=()=>{if(PUB)return;const t=performance.now();taps=taps.filter(x=>t-x<1800);taps.push(t);if(taps.length>=5){taps=[];test=!test;store.set('testmode',test);loadSave();sel=sel.filter(own).slice(0,slots());if(!sel.length)sel=['pistol'];see=test?'tri':sel[0];if(!difOpen(dif))dif='normal';if(!mapOpen(map)||!minOk(map,dif))map='grass';dseen=dif;mseen=map;wake();save();purse();if(!mute&&AC)SFX.evo()}};
@@ -2654,7 +2697,7 @@ function loop(t){requestAnimationFrame(loop);if(hold)return;let dt=Math.min(.1,(
   if(mode==='run'){hud(dt);if((snT+=dt)>4)snapRun()}draw()}
 lobby();requestAnimationFrame(loop);
 // 자동 점검용
-if(!PUB)window.__t={FB,net,get DU(){return DU},set DU(v){DU=v},openDuel,duFire,duRoom,packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
+if(!PUB)window.__t={FB,net,set gGo(v){gGo=v},clSync,get clAsk(){return clAsk},gPrep,get gReady(){return!!gGo},get DU(){return DU},set DU(v){DU=v},openDuel,duFire,duRoom,packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
 }
 </script>
 </body>

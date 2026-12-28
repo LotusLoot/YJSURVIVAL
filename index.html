@@ -290,6 +290,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;min-height:32px;fo
 <div id="acc" class="veil" hidden><div class="box panel" id="accX" style="max-width:460px"></div></div>
 <div id="over" class="veil" hidden><div class="box panel" style="max-width:520px"><img id="oi" alt="" hidden><h2 id="ot"></h2><p id="wn" style="margin:-6px 0 12px;text-align:center;font-weight:700;color:#b02a35"></p><div id="nums"></div><div id="rew"></div><ul id="got"></ul><button class="btn sub" id="pullB" style="width:100%;margin-bottom:12px"></button><div class="rows" id="orow"></div><div class="acts"><button class="btn sub" id="homeB">홈</button><button class="btn sub" id="relobby">무기 바꾸기</button><button class="btn" id="again">한 번 더</button></div></div></div>
 <style>
+.pc{display:inline-flex;gap:8px;justify-content:center}
 #logB{position:relative;width:50px;flex:none;min-height:44px;border:3px solid var(--ink);background:var(--paper2);padding:0;display:grid;place-items:center}#logB img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}#logB.dot::after{content:"";position:absolute;right:-5px;top:-5px;width:11px;height:11px;background:var(--red);border:2px solid var(--ink)}
 .lg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;background:#fff;border:3px solid var(--line);padding:10px;margin-bottom:8px}.lg.new{border-color:var(--ink);background:#fff6d4}.lg>img{width:40px;height:36px;object-fit:contain;image-rendering:pixelated;justify-self:center}.lg h3{margin:0;font-size:17px;line-height:1.25}.lg small{font-size:13px;color:var(--mute)}
 .lg ul{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:15px;line-height:1.4}.lg li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}.lg li b{font-size:12px;line-height:1;padding:4px 5px;margin-top:2px;color:#fff;background:#2f7a4d;white-space:nowrap}.lg li b.c{background:#3a5ab0}.lg li b.f{background:#b02a35}
@@ -1244,6 +1245,7 @@ const mkReaper=(f,E)=>art(112,104,a=>{const s=Math.sin(f/4*TAU)*2,G2=E?['#1c9a94
 const reaper=(f,E)=>bigS('rpr'+f+(E?1:0),()=>mkReaper(f,E));
 /* ----- 단추 그림, 적 총알, 블랙홀, 멈춘 시계 ----- */
 S.swordN=spr('.........ww\n........wbw\n.......wbw.\n......wbw..\n.....wbw...\nyy..wbw....\n.yywbw.....\n..yyw......\n.hhyy......\nhhh.yy.....\nhh...y.....',{w:'#ffffff',b:'#9fb4dc',y:'#ffcf4a',h:'#9a6a4c'});
+S.tixI=spr('.ppppppppppppp.\npwwwwwwwwwdwwp\npwwwwywwwwwwwp\n.pwwyyywwwdwp.\n.pwyyyyywwwwp.\n.pwwyyywwwdwp.\npwwwywywwwwwwp\npwwwwwwwwwdwwp\n.ppppppppppppp.',{p:'#7a4ad0',w:'#e2ccff',y:'#ffcf4a',d:'#a87ae8'});
 S.note=spr('ppppppppp..\npwwwwwwwpp.\npwrrrrwwwpp\npwwwwwwwwwp\npwggggggwwp\npwwwwwwwwwp\npwggggggwwp\npwwwwwwwwwp\npwggggwwwwp\npwwwwwwwwwp\nppppppppppp',{p:'#c8a06a',w:'#fffaf0',r:'#e2434b',g:'#8b93ad'});
 S.anvil=spr('..ssssssssss\nsswwwwwwwwss\n.sssssssssss\n...ssssss...\n....dddd....\n....dddd....\n...dddddd...\n.dddddddddd.\n.dddddddddd.',{s:'#8b93ad',w:'#d5dcf0',d:'#5a6078'});
 S.regen=spr('...ggg...\n...gGg...\n...gGg...\ngggGGGggg\ngGGGwGGGg\ngggGGGggg\n...gGg...\n...gGg...\n...ggg...',{g:'#2f9a5a',G:'#6fe08a',w:'#f0fff0'});
@@ -1611,7 +1613,7 @@ const MAT={goo:{n:'끈끈한 핵',i:'mGoo',m:'기본'},bark:{n:'고목 껍질',i
 const FGM=10,FGC=[{goo:1},{goo:2},{goo:3,bark:1},{goo:3,bark:2},{bark:3,pearl:2},{bark:4,pearl:3},{pearl:4,sting:2},{pearl:4,sting:3},{sting:4,rune:2},{sting:5,rune:3}],fgCost=l=>({gold:150*(l+1)*(l+1),...FGC[l]});
 
 const icons={};
-function icon(id,evo){const k=id+(evo?'E':'');if(icons[k])return icons[k];const m={pistol:S.pistol,pistolE:S.pistolE,saw:S.saw,sawE:S.sawE,box:S.box,boxE:S.boxE,hive:S.hive,hiveE:S.hiveE,bot:S.bot[0],botE:S.botE,bot4:S.bot[3],heart:S.heart,magnet:S.magnet,hone:S.shell,boots:S.hero[1]};for(const i of['xbow','shotgun','mg','starbow','drum','glass','mace','moon','sword','dice','reap','cat','tri']){m[i]=S[i];m[i+'E']=S[i+'E']}for(const i of['pot','band','hat','coat','spike','padding','roller','fire','spring','gemI','starI','goldI','lock'])m[i]=S[i];m.chestI=S.chest;for(const i of['mGoo','mBark','mPearl','mSting','mRune','seaHeart','shard','bluep','scale','yoa','ff1','ff2','cup','anvil','regen','wing','swordN','note'])m[i]=S[i];for(const i in PART)m['P'+i]=S['p_'+i];m.altar=S.altar[0];const c=m[k]||S.gem[0];return icons[k]=c.toDataURL()}
+function icon(id,evo){const k=id+(evo?'E':'');if(icons[k])return icons[k];const m={pistol:S.pistol,pistolE:S.pistolE,saw:S.saw,sawE:S.sawE,box:S.box,boxE:S.boxE,hive:S.hive,hiveE:S.hiveE,bot:S.bot[0],botE:S.botE,bot4:S.bot[3],heart:S.heart,magnet:S.magnet,hone:S.shell,boots:S.hero[1]};for(const i of['xbow','shotgun','mg','starbow','drum','glass','mace','moon','sword','dice','reap','cat','tri']){m[i]=S[i];m[i+'E']=S[i+'E']}for(const i of['pot','band','hat','coat','spike','padding','roller','fire','spring','gemI','starI','goldI','lock'])m[i]=S[i];m.chestI=S.chest;for(const i of['mGoo','mBark','mPearl','mSting','mRune','seaHeart','shard','bluep','scale','yoa','ff1','ff2','cup','anvil','regen','wing','swordN','note','tixI'])m[i]=S[i];for(const i in PART)m['P'+i]=S['p_'+i];m.altar=S.altar[0];const c=m[k]||S.gem[0];return icons[k]=c.toDataURL()}
 
 /* ===== 2. 무기 ===== */
 const MAX=8;
@@ -1768,7 +1770,7 @@ const COND={
 const euro=n=>{const c=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(c===0||c===8?'로':'으로')};
 const CH=id=>[0,{t:`${euro(DEF[id].n)} 1,000마리 처치`,g:1000,v:c=>c.k},{t:'한 번 진화시키기',g:1,v:c=>c.e},{t:'주무기로 보스 처치',g:1,v:c=>c.m},{t:`${euro(DEF[id].n)} 6,000마리 처치`,g:6000,v:c=>c.k},{t:'이 무기 하나만 들고 보통 난이도 이상 승리',g:1,v:c=>c.s}];
 const AWG=[0,60,90,120,160,220],AWM=[0,1,1,2,2,3],AWP=[0,400,800,1500,2500,4000];
-const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[null,null,null],st:{},p5:0,p4:0,guar:false,pulls:0,tk:0,nh:0,boss:0,fast:0,brink:0,mk:0,ch:{},evo:{},syn:{},pt:{},close:0,bombs:0,win:{},wk:{w:0,s:0,b:0,up:0,r:0},fm:{},fw:{},rk:{t:{},k:0,s:0,d:0,u:'',up:''},sp:0,dw:0,dl:0,dd:{d:'',n:0},mats:{goo:0,bark:0,pearl:0,sting:0,rune:0},mw:{},fg:{},heart:0,shard:0,bp:0,scale:0,yo:0,seaK:0,hk:0,pos:0,day:'',runs:0});
+const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[null,null,null],st:{},p5:0,p4:0,guar:false,pulls:0,tk:0,nh:0,boss:0,fast:0,brink:0,mk:0,ch:{},evo:{},syn:{},pt:{},close:0,bombs:0,win:{},wk:{w:0,s:0,b:0,up:0,r:0},fm:{},fw:{},rk:{t:{},k:0,s:0,d:0,u:'',up:''},sp:0,dw:0,dl:0,dd:{d:'',n:0},mats:{goo:0,bark:0,pearl:0,sting:0,rune:0},mw:{},fg:{},heart:0,shard:0,bp:0,scale:0,yo:0,seaK:0,hk:0,pos:0,day:'',runs:0,tix:0});
 // 친구들이 하는 주소(github.io)에서는 시험 모드를 끈다
 const PUB=/\.github\.io$/.test(location.hostname);
 let test=!PUB&&store.get('testmode',false),SV;
@@ -2605,7 +2607,7 @@ function result(){if(G.won&&G.bw)G.bt=G.bw;if(WK){wkResult();return}if(DU&&DU.on
   mode='over';const pos=G.map==='temple',rw=pos?posLoot(G.rw||{gold:0,gem:0,star:0,got:[],mats:{}}):settleNow||settle();settleNow=null;
   $('rew').innerHTML=[['goldI',rw.gold],['gemI',rw.gem],['starI',rw.star],...Object.keys(rw.mats).map(k=>[MAT[k].i,rw.mats[k],MAT[k].n])].map(([i,n,l])=>`<div><img src="${icon(i)}" alt="${l||{goldI:'골드',gemI:'젬',starI:'별의 파편'}[i]}">+${n.toLocaleString()}</div>`).join('');
   $('got').innerHTML=(rw.first?['오늘 첫 판 보너스! 별의 파편 +20']:[]).concat(rw.got).map(t=>`<li>${t}</li>`).join('');
-  $('pullB').hidden=SV.star<10;$('pullB').textContent=SV.star>=100?'뽑기 10번 하러 가기':`뽑기 ${Math.floor(SV.star/10)}번 하러 가기`;
+  $('pullB').hidden=!pullMax();$('pullB').textContent=`뽑기 ${Math.min(10,pullMax())}번 하러 가기`;
   const b=store.get('best',{}),k=G.map==='grass'?G.df.len+'':G.map+G.df.len;let nr='';
   if(G.won){if(!b[k]||G.bt<b[k]){nr=' 새 기록!';b[k]=G.bt;store.set('best',b)}}fPoke();rkShow(rw.rk);
   $('wn').textContent=Object.keys(G.parts).length?`이번 판 무기: ${wname()}`:'';
@@ -2903,6 +2905,7 @@ function paintRank(){const M=minOk(rkM||'grass',rkD)?rkM||'grass':'grass',q=M+'_
 /* ===== 17. 업데이트 소식 =====
    새 소식은 맨 위에 넣는다. 줄 앞 글자: + 새로 생김, ~ 바뀜, ! 고침 */
 const LOG=[
+  {v:'1.10',d:'12월 28일',t:'뽑기권',i:'tixI',l:['+젬을 뽑기권으로 바꿀 수 있어요. 1장에 젬 20개, 10장에 180개예요.','~뽑을 때 뽑기권을 먼저 쓰고, 모자라면 별의 파편을 써요.']},
   {v:'1.9.2',d:'12월 28일',t:'사신의 낫 조정',i:'reap',l:['~사신의 낫: 보스에게 주는 수확 데미지가 줄었어요.','~사신의 낫: 수확은 아무리 많이 베어도 2.5초는 쉬어요.','~사신의 낫: 기본 데미지, 영혼 보너스, 유령 데미지가 조금씩 줄었어요.']},
   {v:'1.9.1',d:'12월 28일',t:'위험할 때 깜빡이는 체력',i:'heart',l:['+체력이 20% 이하면 체력 막대가 깜빡여요.']},
   {v:'1.9',d:'12월 28일',t:'아틀란티스 보스 새 모습',i:'mRune',l:['~가라앉은 수호상을 처음부터 다시 그렸어요. 체력이 줄수록 부서지면서 분노해요.','~약점인 태양 핵이 몸에 안 가려져요.']},
@@ -2928,8 +2931,11 @@ let taps=[];$('logo').onclick=()=>{if(PUB)return;const t=performance.now();taps=
 let tab='go',mv='w',msee='pistol',gsee=null;
 const cost=(i,n)=>`<span class="cost"><img src="${icon(i)}" alt="">${n.toLocaleString()}</span>`;
 function how(id){const k=srcOf(id);if(k==='top'||k==='mid')return'뽑기에서 얻을 수 있어요.';if(k==='shop')return`상점에서 젬 ${SHOP[id]}개로 살 수 있어요.`;if(k==='cond'){const c=COND[id];return`해금: ${c.t} (${Math.min(c.g,c.v()).toLocaleString()}/${c.g.toLocaleString()}${c.u||''})`}return'???'}
+// 뽑기권: 젬으로 바꾼다. 뽑을 때 뽑기권을 먼저 쓰고 모자란 만큼만 별의 파편을 쓴다
+const TIX=[[1,20],[10,180]],pullNeed=n=>{const t=Math.min(SV.tix,n),s=(n-t)*10;return{t,s,ok:SV.star>=s}},pullMax=()=>SV.tix+Math.floor(SV.star/10),pullCost=n=>{const q=pullNeed(n);return`<span class="pc">${q.t?cost('tixI',q.t):''}${q.s?cost('starI',q.s):''}</span>`};
+const tixBox=()=>`<h2 style="margin-top:18px">뽑기권 교환 <small class="note" style="font-weight:400">지금 ${SV.tix}장</small></h2><p class="note" style="margin-bottom:10px">한 장으로 한 번 뽑아요. 뽑을 때 별의 파편보다 먼저 써요.</p><div class="list">${TIX.map(([n,g],i)=>`<div class="item"><img class="ic" src="${icon('tixI')}" alt=""><div><strong>뽑기권 ${n}장</strong>${i?`<small>한 장씩 바꾸는 것보다 젬 ${TIX[0][1]*n-g}개 싸요.</small>`:''}</div><button class="btn" data-a="tix" data-v="${i}" ${SV.gem<g?'disabled':''}>${cost('gemI',g)}</button></div>`).join('')}</div>`;
 function purse(){$('purse').innerHTML=[['goldI',SV.gold,'골드'],['gemI',SV.gem,'젬'],['starI',SV.star,'별의 파편']].map(([i,n,t])=>`<div><img src="${icon(i)}" alt="${t}">${n.toLocaleString()}</div>`).join('')+(test?'<div style="background:#a82a3a">시험</div>':'');
-  const D={mine:IDS.some(id=>SV.own[id]&&awCost(id)?.[0]&&srcOf(id)!=='base'),pull:SV.star>=100,shop:Object.keys(SHOP).some(i=>!SV.own[i]&&SV.gem>=SHOP[i])||(SPD[SV.sp||0]&&SV.gem>=SPD[SV.sp||0].g),up:Object.keys(STAT).some(k=>lvS(k)<STAT[k].max&&SV.gold>=statCost(k)),forge:SV.heart>0||(SV.bp&&!SV.own.tri&&SV.scale>=5&&SV.mats.rune>=10&&SV.mats.pearl>=10)};
+  const D={mine:IDS.some(id=>SV.own[id]&&awCost(id)?.[0]&&srcOf(id)!=='base'),pull:pullMax()>=10,shop:Object.keys(SHOP).some(i=>!SV.own[i]&&SV.gem>=SHOP[i])||(SPD[SV.sp||0]&&SV.gem>=SPD[SV.sp||0].g),up:Object.keys(STAT).some(k=>lvS(k)<STAT[k].max&&SV.gold>=statCost(k)),forge:SV.heart>0||(SV.bp&&!SV.own.tri&&SV.scale>=5&&SV.mats.rune>=10&&SV.mats.pearl>=10)};
   for(const b of $('nav').children){b.classList.toggle('dot',!!D[b.dataset.t]);b.classList.toggle('on',b.dataset.t===tab)}}
 function goTab(t){tab=t;$('lobby').hidden=t!=='go';$('logo').hidden=t!=='go';$('page').hidden=t==='go';purse();if(t==='go')paintLobby();else{paintPage();$('page').scrollTop=0;place()}}
 for(const[k,i]of[['go','swordN'],['mine','pistol'],['pull','starI'],['shop','gemI'],['up','heart'],['forge','anvil']])$('nav').querySelector(`[data-t=${k}] img`).src=icon(i);
@@ -2967,9 +2973,9 @@ const PAGE={
     return h},
   pull(){const f=feat(),left=60-SV.p5;return`<div id="sky"><div><span class="pt">이번 주 픽업</span><h2>${DEF[f].n}</h2><span class="pt">${DEF[f].kind}. ${DEF[f].txt}</span></div><img class="pic" src="${icon(f)}" alt=""></div>
     <p><strong>최고 등급까지 최대 ${left}번</strong>${SV.guar?' · 다음 최고 등급은 픽업 확정':''}</p><p class="note">중간 등급까지 최대 ${10-SV.p4}번</p>
-    <div class="two"><button class="btn sub" data-a="pull" data-v="1" ${SV.star<10?'disabled':''}>1번 뽑기${cost('starI',10)}</button><button class="btn" data-a="pull" data-v="10" ${SV.star<100?'disabled':''}>10번 뽑기${cost('starI',100)}</button></div>
-    <details><summary>확률 보기</summary><p>최고 등급 1.2% (${TOP.map(i=>DEF[i].n).join(', ')}). 46번째부터 점점 오르고 60번째에는 확정이에요.</p><p>최고 등급이 나오면 반은 픽업 무기, 반은 다른 최고 무기예요. 한 번 빗나가면 다음은 픽업 확정이고요.</p><p>중간 등급 9% (무기 ${MID.map(nameOf).join(', ')} / 부품 ${PMID.map(nameOf).join(', ')}). 10번 안에 하나는 꼭 나와요.</p><p>나머지는 장비 9종 중 하나예요.</p><p>별의 파편은 게임을 해서만 얻을 수 있어요. 이기면 쉬움 16개, 보통 30개, 어려움 50개, 악몽 80개를 주고, 맵에 따라 더 줘요. 하루 첫 판은 20개가 더 붙어요.</p></details>`},
-  shop(){return`<h2>무기 상점</h2><p class="note" style="margin-bottom:10px">젬은 정예, 보스, 황금 슬라임을 잡거나 무기를 처음 진화시키면 받아요.</p><div class="list">${Object.keys(SHOP).map(i=>`<div class="item"><img class="ic" src="${icon(i)}" alt=""><div><strong>${DEF[i].n}</strong><small>${DEF[i].kind}. ${DEF[i].txt}</small></div>${SV.own[i]?'<small>샀어요</small>':`<button class="btn" data-a="buy" data-v="${i}" ${SV.gem<SHOP[i]?'disabled':''}>${cost('gemI',SHOP[i])}</button>`}</div>`).join('')}</div>
+    <div class="two"><button class="btn sub" data-a="pull" data-v="1" ${pullNeed(1).ok?'':'disabled'}>1번 뽑기${pullCost(1)}</button><button class="btn" data-a="pull" data-v="10" ${pullNeed(10).ok?'':'disabled'}>10번 뽑기${pullCost(10)}</button></div>${tixBox()}
+    <details><summary>확률 보기</summary><p>최고 등급 1.2% (${TOP.map(i=>DEF[i].n).join(', ')}). 46번째부터 점점 오르고 60번째에는 확정이에요.</p><p>최고 등급이 나오면 반은 픽업 무기, 반은 다른 최고 무기예요. 한 번 빗나가면 다음은 픽업 확정이고요.</p><p>중간 등급 9% (무기 ${MID.map(nameOf).join(', ')} / 부품 ${PMID.map(nameOf).join(', ')}). 10번 안에 하나는 꼭 나와요.</p><p>나머지는 장비 9종 중 하나예요.</p><p>별의 파편은 게임을 해서만 얻을 수 있어요. 이기면 쉬움 16개, 보통 30개, 어려움 50개, 악몽 80개를 주고, 맵에 따라 더 줘요. 하루 첫 판은 20개가 더 붙어요.</p><p>뽑기권으로 뽑아도 확률과 확정까지 남은 횟수는 똑같이 세요.</p></details>`},
+  shop(){return tixBox().replace('margin-top:18px','margin-top:0')+`<h2 style="margin-top:18px">무기 상점</h2><p class="note" style="margin-bottom:10px">젬은 정예, 보스, 황금 슬라임을 잡거나 무기를 처음 진화시키면 받아요.</p><div class="list">${Object.keys(SHOP).map(i=>`<div class="item"><img class="ic" src="${icon(i)}" alt=""><div><strong>${DEF[i].n}</strong><small>${DEF[i].kind}. ${DEF[i].txt}</small></div>${SV.own[i]?'<small>샀어요</small>':`<button class="btn" data-a="buy" data-v="${i}" ${SV.gem<SHOP[i]?'disabled':''}>${cost('gemI',SHOP[i])}</button>`}</div>`).join('')}</div>
     <h2 style="margin-top:18px">배속</h2><p class="note" style="margin-bottom:10px">산 다음에는 판 안에서 멈춤 단추 아래를 눌러 바꿔요. 친구와 대결할 때는 꺼져요.</p><div class="list">${SPD.map((q,i)=>`<div class="item"><img class="ic" src="${icon(q.i)}" alt=""><div><strong>${q.n}</strong><small>${i?'두 배로 빨라요. 1.5배속을 먼저 사야 해요.':'모든 게 조금 더 빨리 움직여요.'}</small></div>${(SV.sp||0)>i?'<small>샀어요</small>':`<button class="btn" data-a="spd" data-v="${i}" ${SV.gem<q.g||(SV.sp||0)<i?'disabled':''}>${cost('gemI',q.g)}</button>`}</div>`).join('')}</div>`},
   up(){return`<h2>능력치 강화</h2><div class="list">${Object.keys(STAT).map(k=>{const t=STAT[k],l=lvS(k),m=l>=t.max;return`<div class="item"><img class="ic" src="${icon(t.i)}" alt=""><div><strong>${t.n} ${t.max>1?`${l}/${t.max}`:''}</strong><small>${m||t.max===1?t.d(l):l?`${t.d(l)} → ${(t.d(l+1).match(/\+?[\d,.]+%?\D*$/)||[t.d(l+1)])[0]}`:t.d(l+1)}</small></div>${m?'<small>최대</small>':`<button class="btn" data-a="st" data-v="${k}" ${SV.gold<statCost(k)?'disabled':''}>${cost('goldI',statCost(k))}</button>`}</div>`}).join('')}
     <div class="item ${ownN()>=10?'on':''}"><img class="ic" src="${icon('chestI')}" alt=""><div><strong>무기 칸 하나 더</strong><small>도전 과제: 무기 10개 모으기</small></div><small>${ownN()>=10?'달성!':ownN()+'/10'}</small></div></div>`}};
@@ -2980,6 +2986,7 @@ $('page').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
   if(a==='eq'){const i=GEAR[v].sl;SV.eq[i]=SV.eq[i]===v?null:v;ding()}
   if(a==='aw'){const c=awCost(v);if(!c||!c[0])return;c[2]();SV.aw[v]=awL(v)+1;if(SV.aw[v]>=5)fWin('aw5');if(!mute&&AC)SFX.evo()}
   if(a==='spd'){const q=SPD[+v];if((SV.sp||0)!==+v||SV.gem<q.g)return;SV.gem-=q.g;SV.sp=+v+1;spI=SV.sp;store.set('spd',spI);if(!mute&&AC)SFX.evo()}
+  if(a==='tix'){const q=TIX[+v];if(!q||SV.gem<q[1])return;SV.gem-=q[1];SV.tix+=q[0];ding()}
   if(a==='buy'){if(SV.gem<SHOP[v]||SV.own[v])return;SV.gem-=SHOP[v];SV.own[v]=1;if(!mute&&AC)SFX.evo()}
   if(a==='fsee')fsee=v;
   if(a==='split'){if(!SV.heart)return;SV.heart--;SV.shard+=3;if(!mute&&AC)SFX.evo()}
@@ -2990,10 +2997,10 @@ $('page').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
   if(a==='pull'){doPull(+v);return}
   keep();purse();paintPage();$('page').scrollTop=y;if(a!=='mv'&&a!=='see'&&a!=='fsee')fresh(true)};
 let showT=0;
-function doPull(n){if(SV.star<n*10)return;SV.star-=n*10;const out=[];for(let i=0;i<n;i++)out.push(roll());keep();purse();paintPage();
+function doPull(n){const nd=pullNeed(n);if(!nd.ok)return;SV.tix-=nd.t;SV.star-=nd.s;const out=[];for(let i=0;i<n;i++)out.push(roll());keep();purse();paintPage();
   const q=Math.max(...out.map(o=>o.q)),sh=$('show');sh.style.setProperty('--q',['','#5bbcf5','#b98aff','#ffcf4a'][q]);sh.classList.remove('boom');sh.hidden=false;clearTimeout(showT);
   const end=()=>{clearTimeout(showT);sh.onclick=null;sh.classList.add('boom');if(!mute&&AC)(q===3?SFX.evo:q===2?SFX.lvl:SFX.boom)();
-    sh.innerHTML=`<div id="res" class="${n===1?'one':''}">${out.map((o,i)=>`<div class="q${o.q} ${o.nw?'nw':''}" style="--i:${i}"><img src="${icon(o.part?'P'+o.id:o.id)}" alt=""><strong>${nameOf(o.id)}</strong><small>${o.t}</small></div>`).join('')}</div><div class="acts"><button class="btn sub" id="shX">확인</button><button class="btn" id="shA" ${SV.star<n*10?'disabled':''}>${n}번 더</button></div>`;
+    sh.innerHTML=`<div id="res" class="${n===1?'one':''}">${out.map((o,i)=>`<div class="q${o.q} ${o.nw?'nw':''}" style="--i:${i}"><img src="${icon(o.part?'P'+o.id:o.id)}" alt=""><strong>${nameOf(o.id)}</strong><small>${o.t}</small></div>`).join('')}</div><div class="acts"><button class="btn sub" id="shX">확인</button><button class="btn" id="shA" ${pullNeed(n).ok?'':'disabled'}>${n}번 더</button></div>`;
     $('shX').onclick=()=>{sh.hidden=true};$('shA').onclick=()=>doPull(n)};
   if(calm){end();return}
   sh.innerHTML='<i id="fly"></i>';if(!mute&&AC)tone(200,1.1,'sawtooth',.05,q===3?1800:q===2?1200:800);sh.onclick=end;showT=setTimeout(end,1150)}
@@ -3035,7 +3042,7 @@ setInterval(heal,3000);cv.addEventListener('contextrestored',fit);
 lobby();requestAnimationFrame(loop);
 try{const k=sessionStorage.getItem('heal');sessionStorage.removeItem('heal');if(k&&nick&&savedRun(k)){resumeRun(k);pause();hint('그림이 사라져서 다시 불러왔어요');setTimeout(()=>hint(''),6000)}}catch{}
 // 자동 점검용
-if(!PUB)window.__t={FB,net,mkStatue,mkFist,mkCore,addWeapon,reaper,bigScy,reapTh,cx,rkSync,get rkL(){return rkL},wkInfo,wkNow,wkStart,wkSum,wkParts,wkSync,openWeek,openRec,fSync,FST,homeOnline,get WK(){return WK},set gGo(v){gGo=v},clSync,get clAsk(){return clAsk},gPrep,get gReady(){return!!gGo},get DU(){return DU},set DU(v){DU=v},openDuel,duFire,duRoom,packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
+if(!PUB)window.__t={FB,net,doPull,mkStatue,mkFist,mkCore,addWeapon,reaper,bigScy,reapTh,cx,rkSync,get rkL(){return rkL},wkInfo,wkNow,wkStart,wkSum,wkParts,wkSync,openWeek,openRec,fSync,FST,homeOnline,get WK(){return WK},set gGo(v){gGo=v},clSync,get clAsk(){return clAsk},gPrep,get gReady(){return!!gGo},get DU(){return DU},set DU(v){DU=v},openDuel,duFire,duRoom,packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
 }
 </script>
 </body>

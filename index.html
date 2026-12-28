@@ -1666,7 +1666,7 @@ const DEF={
     s:()=>({dmg:16,n:3,spd:105,hit:.5}),
     ups:[UP('뾰족한 발톱','데미지 +30%',s=>s.dmg*=1.3),UP('고양이 추가','고양이 +1마리',s=>s.n++),UP('날쌘 발','고양이 속도 +25%',s=>s.spd*=1.25),UP('냥냥 펀치','할퀴는 속도 +25%',s=>s.hit*=.8)]},
   reap:{get:'조건(높음)',n:'사신의 낫',e:'영혼의 왕',kind:'스킬형',txt:'크게 베어 영혼을 모아요. 영혼이 많을수록 세져요.',sk:'수확',skt:'해골이 뜬 적을 한 번에 베어요. 벤 만큼 스킬이 빨리 차요.',cd:11,cond:'수확 한 번에 15마리 베기',goal:15,best:1,evt:'영혼이 유령이 되어 적을 쫓아다녀요.',
-    s:()=>({dmg:21,size:1,rate:.95,th:.22,cd:1}),
+    s:()=>({dmg:19,size:1,rate:.95,th:.22,cd:1}),
     ups:[UP('시퍼런 날','데미지 +30%',s=>s.dmg*=1.3),UP('기다란 자루','베는 범위 +15%',s=>s.size*=1.15),UP('가벼운 손목','베는 속도 +22%',s=>s.rate*=1.22),UP('짙은 죽음','해골이 더 일찍 떠요 (체력 +5%)',s=>s.th+=.05)]},
   tri:{get:'히든',hide:1,n:'바다의 왕자의 삼지창',e:'바다의 왕의 삼지창',kind:'스킬형',txt:'던지면 전부 꿰뚫고 손으로 되돌아와요.',sk:'해일',skt:'커다란 파도가 적을 휩쓸어 밀어내요.',cd:8,cond:'해일 한 번에 25마리 휩쓸기',goal:25,best:1,evt:'삼지창이 지나간 자리마다 물기둥이 솟아요.',
     s:()=>({dmg:24,rate:.85,wave:1,cd:1}),
@@ -2198,7 +2198,7 @@ function more(id,w,s,p,dt){
   else if(id==='tri'){for(const o of G.slots){if(o.id!==id)continue;o.cd-=dt;o.out=o.b&&!o.b.dead;const t=nearest(p.x,p.y,210,null,1);if(t&&!o.out)o.a=Math.atan2(t.y-o.y,t.x-o.x);if(o.cd<=0&&t&&!o.out){o.cd=1/s.rate;shoot(o.x,o.y,o.a,300,power(w,o.k),id,{k:'tri',evo:w.evo,p:999,r:9,t:1,kb:60});o.b=G.bu[G.bu.length-1];sfx('skill')}}}
 }
 /* ----- 사신의 낫: 베기, 영혼, 수확, 유령 ----- */
-const RCAP=40,soulMul=w=>1+(w.soul||0)*.01,reapTh=w=>Math.min(.7,w.s.th+(w.soul||0)*.004+(G.syn.doom&&G.stop>0?.15:0));
+const RCAP=40,soulMul=w=>1+(w.soul||0)*.006,reapTh=w=>Math.min(.55,w.s.th+(w.soul||0)*.003+(G.syn.doom&&G.stop>0?.15:0));
 function soulDrop(w,e,n=1){if(!w)return;for(let i=0;i<n;i++){if(w.so.length>=46){w.soul=Math.min(RCAP,(w.soul||0)+1);continue}w.so.push({x:e.x+(n>1?rnd(-14,14):0),y:e.y-4+(n>1?rnd(-12,12):0),t:-rnd(0,.12),v:0})}}
 function newWisp(w,x,y){if(w.gh.length>=10+w.copies*2)return;w.gh.push({x,y,vx:rnd(-50,50),vy:rnd(-70,-20),t:6.5,cd:.2,f:1,an:R()*9,e:0})}
 function reapStep(w,s,p,dt){const id='reap',lob=G.lobby;
@@ -2208,12 +2208,12 @@ function reapStep(w,s,p,dt){const id='reap',lob=G.lobby;
   if(w.hv>0){const b=w.hv;w.hv-=dt;p.inv=Math.max(p.inv,.15);if(b>.24&&w.hv<=.24)reapAll(w,s,p)}
   for(const m of w.mk)m.t+=dt;w.mk=w.mk.filter(m=>m.t<.3);
   for(const g of w.gh){g.t-=dt;g.cd-=dt;g.an+=dt;const t=nearest(g.x,g.y,170,null,1);let tx=p.x+Math.cos(g.an*2)*30,ty=p.y-8+Math.sin(g.an*2)*22;if(t){tx=t.x;ty=t.y-t.z}const dx=tx-g.x,dy=ty-g.y,q=hyp(dx,dy)||1,f=1-Math.exp(-dt*(g.cd>.25?1.5:5));g.vx+=(dx/q*165-g.vx)*f;g.vy+=(dy/q*165-g.vy)*f;g.x+=g.vx*dt;g.y+=g.vy*dt;if(Math.abs(g.vx)>8)g.f=g.vx>0?1:-1;keepIn(g);
-    if(t&&g.cd<=0&&q<t.r+8){g.cd=.42;hit(t,power(w,0)*.75*soulMul(w),id,{kx:dx,ky:dy,kb:40});g.vx*=-.5;g.vy*=-.5}}w.gh=w.gh.filter(g=>g.t>0)}
+    if(t&&g.cd<=0&&q<t.r+8){g.cd=.42;hit(t,power(w,0)*.5*soulMul(w),id,{kx:dx,ky:dy,kb:40});g.vx*=-.5;g.vy*=-.5}}w.gh=w.gh.filter(g=>g.t>0)}
 // 수확: 해골이 뜬 적은 한 번에, 나머지는 크게 벤다. 벤 만큼 스킬이 빨리 찬다
 function reapAll(w,s,p){const id='reap',c=++G.cast,T=reapTh(w),pw=power(w,0)*soulMul(w)*(1+(w.copies-1)*.45);w.soul=0;
-  for(const e of[...G.en]){if(e.dead||e.type==='gold'&&e.hp/e.mh>T||!inView(e,14))continue;const low=e.hp/e.mh<=T,big=e.boss||e.type==='elite'||e.type==='gold',x=e.x,y=e.y;if(low&&!big&&!(e.inv>0))hit(e,e.hp*1.3+1,id,{cast:c,quiet:1});else hit(e,pw*(big?low?8:4:1.6),id,{cast:c,quiet:1,kx:x-p.x,ky:y-p.y,kb:70});if((e.dead||big)&&w.mk.length<70)w.mk.push({x,y,t:0,a:rnd(-.5,.5)})}
-  const n=G.casts[c]||0;w.cd=Math.max(1.1,w.cd-n*.4);if(w.evo)for(let i=0;i<6;i++)newWisp(w,p.x+rnd(-40,40),p.y+rnd(-30,20));
-  shake(Math.min(9,3+n*.25));sfx('slam');if(!G.lobby){flash=.12;fcol='#d8b0ff';if(n>=5)banner(n+'마리 수확!',1.1,w.cd<=2?'바로 또 쓸 수 있어요':'')}}
+  for(const e of[...G.en]){if(e.dead||e.type==='gold'&&e.hp/e.mh>T||!inView(e,14))continue;const low=e.hp/e.mh<=T,big=e.boss||e.type==='elite'||e.type==='gold',x=e.x,y=e.y;if(low&&!big&&!(e.inv>0))hit(e,e.hp*1.3+1,id,{cast:c,quiet:1});else hit(e,pw*(big?low?5:2.5:1.6),id,{cast:c,quiet:1,kx:x-p.x,ky:y-p.y,kb:70});if((e.dead||big)&&w.mk.length<70)w.mk.push({x,y,t:0,a:rnd(-.5,.5)})}
+  const n=G.casts[c]||0;w.cd=Math.max(2.5,w.cd-n*.3);if(w.evo)for(let i=0;i<6;i++)newWisp(w,p.x+rnd(-40,40),p.y+rnd(-30,20));
+  shake(Math.min(9,3+n*.25));sfx('slam');if(!G.lobby){flash=.12;fcol='#d8b0ff';if(n>=5)banner(n+'마리 수확!',1.1,w.cd<=3?'곧 또 쓸 수 있어요':'')}}
 // 땅만 어두워지게: 적과 캐릭터보다 먼저 그린다
 function drawReapBack(X,Y,p){const w=G.w.reap;if(!w||!(w.hv>0)||G.lobby)return;const k=Math.min(1,(.62-w.hv)*7,w.hv*6);cx.globalAlpha=.6*k;cx.fillStyle='#160a2c';cx.fillRect(X,Y,VW,VH);cx.globalAlpha=k*.95;const f=(G.t*9|0)%4,c=reaper(f,w.evo);glow(p.x,p.y-56,62,w.evo?'#1c9a94':'#7a2ad0',k);cx.globalAlpha=k*.95;cx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height+2-k*14));cx.globalAlpha=1}
 function crescent(x,y,a0,a1,r,th,cols){const n=14,d=a1-a0;for(const[c,o,i]of cols){cx.fillStyle=c;cx.beginPath();for(let j=0;j<=n;j++){const a=a0+d*j/n,q=r+o;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}for(let j=n;j>=0;j--){const u=j/n,a=a0+d*u,q=r+o-th*i*Math.pow(u,.8);cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.fill()}}
@@ -2903,6 +2903,7 @@ function paintRank(){const M=minOk(rkM||'grass',rkD)?rkM||'grass':'grass',q=M+'_
 /* ===== 17. 업데이트 소식 =====
    새 소식은 맨 위에 넣는다. 줄 앞 글자: + 새로 생김, ~ 바뀜, ! 고침 */
 const LOG=[
+  {v:'1.9.2',d:'12월 28일',t:'사신의 낫 조정',i:'reap',l:['~사신의 낫: 보스에게 주는 수확 데미지가 줄었어요.','~사신의 낫: 수확은 아무리 많이 베어도 2.5초는 쉬어요.','~사신의 낫: 기본 데미지, 영혼 보너스, 유령 데미지가 조금씩 줄었어요.']},
   {v:'1.9.1',d:'12월 28일',t:'위험할 때 깜빡이는 체력',i:'heart',l:['+체력이 20% 이하면 체력 막대가 깜빡여요.']},
   {v:'1.9',d:'12월 28일',t:'아틀란티스 보스 새 모습',i:'mRune',l:['~가라앉은 수호상을 처음부터 다시 그렸어요. 체력이 줄수록 부서지면서 분노해요.','~약점인 태양 핵이 몸에 안 가려져요.']},
   {v:'1.8',d:'12월 28일',t:'보스도 같이 멈춰요',i:'note',l:['!시간을 멈췄을 때 보스가 먼저 풀려 움직이던 것을 고쳤어요. 이제 끝까지 같이 멈춰요.','~보스 앞에서는 시간이 2초쯤만 멈춰요.','+바뀐 것을 볼 수 있는 업데이트 소식']},

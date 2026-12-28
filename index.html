@@ -1656,7 +1656,7 @@ const COND={
 const euro=n=>{const c=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(c===0||c===8?'로':'으로')};
 const CH=id=>[0,{t:`${euro(DEF[id].n)} 1,000마리 처치`,g:1000,v:c=>c.k},{t:'한 번 진화시키기',g:1,v:c=>c.e},{t:'주무기로 보스 처치',g:1,v:c=>c.m},{t:`${euro(DEF[id].n)} 6,000마리 처치`,g:6000,v:c=>c.k},{t:'이 무기 하나만 들고 보통 난이도 이상 승리',g:1,v:c=>c.s}];
 const AWG=[0,60,90,120,160,220],AWM=[0,1,1,2,2,3],AWP=[0,400,800,1500,2500,4000];
-const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[null,null,null],st:{},p5:0,p4:0,guar:false,pulls:0,tk:0,nh:0,boss:0,fast:0,brink:0,ch:{},evo:{},syn:{},pt:{},close:0,bombs:0,win:{},wk:{w:0,s:0,b:0,up:0,r:0},fm:{},sp:0,dw:0,dl:0,dd:{d:'',n:0},mats:{goo:0,bark:0,pearl:0,sting:0,rune:0},mw:{},fg:{},heart:0,shard:0,bp:0,scale:0,yo:0,seaK:0,hk:0,pos:0,day:'',runs:0});
+const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[null,null,null],st:{},p5:0,p4:0,guar:false,pulls:0,tk:0,nh:0,boss:0,fast:0,brink:0,ch:{},evo:{},syn:{},pt:{},close:0,bombs:0,win:{},wk:{w:0,s:0,b:0,up:0,r:0},fm:{},fw:{},sp:0,dw:0,dl:0,dd:{d:'',n:0},mats:{goo:0,bark:0,pearl:0,sting:0,rune:0},mw:{},fg:{},heart:0,shard:0,bp:0,scale:0,yo:0,seaK:0,hk:0,pos:0,day:'',runs:0});
 // 친구들이 하는 주소(github.io)에서는 시험 모드를 끈다
 const PUB=/\.github\.io$/.test(location.hostname);
 let test=!PUB&&store.get('testmode',false),SV;
@@ -2133,7 +2133,7 @@ const SYN={
   storm:['tri','drum','폭풍의 바다','해일이 휩쓴 적마다 번개가 떨어져요.']};
 function checkSyn(){if(G.lobby)return;for(const k in SYN){const[a,b,n,t]=SYN[k];if(G.syn[k]||!G.w[a]||!G.w[b])continue;G.syn[k]=1;G.w[a].mul*=1.2;G.w[b].mul*=1.2;
   if(k==='grinder'){G.w.saw.s.spin*=1.35;G.w.mace.s.spin*=1.35}if(k==='mooncat'){G.w.cat.mul*=1.6;G.w.cat.s.n+=2}
-  const nw=!SV.syn[k]&&!WK;if(nw){SV.syn[k]=1;G.synN.push(k);keep()}banner(n+'!',2.2,nw?'새 궁합 발견':'무기 궁합');sfx('evo')}}
+  const nw=!SV.syn[k]&&!WK;if(nw){SV.syn[k]=1;if(Object.keys(SYN).every(q=>q==='storm'||SV.syn[q]))fWin('syn');G.synN.push(k);keep()}banner(n+'!',2.2,nw?'새 궁합 발견':'무기 궁합');sfx('evo')}}
 function synHit(e,src,d){const y=G.syn;
   if(src==='hive'&&y.bombbee&&R()<.16)boom(e.x,e.y,20,power(G.w.box,0)*.8,'box',{mini:1});
   if(src==='sword'&&y.thunder&&R()<.2)zap(e,power(G.w.drum,0)*.8,'drum');
@@ -2420,7 +2420,7 @@ function settle(){
   const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let first=false;
   if(SV.day!==day&&G.t>30){SV.day=day;star+=20;first=true}
   const mats={};const mq=(G.won?{easy:1,normal:2,hard:4,night:7}[dif]:0)+(G.eliteK||0)+(G.midK||0)*2;if(mq&&M.mat){SV.mats[M.mat]+=mq;mats[M.mat]=mq}
-  if(G.map==='sea'&&(dif==='hard'||dif==='night'))SV.seaK+=G.kills;if(G.won)SV.mw[G.map]=(SV.mw[G.map]||0)+1;
+  if(G.map==='sea'&&(dif==='hard'||dif==='night'))SV.seaK+=G.kills;if(G.won){SV.mw[G.map]=(SV.mw[G.map]||0)+1;fWin(G.map+'_'+dif)}
   const had=new Set(IDS.filter(own)),sl=slots();if(G.won){const nx=Object.keys(DIF).find(q=>DIF[q].req===dif);if(nx&&!SV.win[dif])got.push(`새 난이도: ${DIF[nx].n}!`);SV.win[dif]=(SV.win[dif]||0)+1}for(const k in MAPS)if(!MAPS[k].hide&&!om.includes(k)&&mapOpen(k))got.push(`새 맵: ${MAPS[k].n}!`);
   SV.runs++;SV.tk+=G.kills;SV.nh=Math.max(SV.nh,Math.floor(G.nhB));
   if(G.won){SV.boss++;if(!G.quick&&G.bt<=20)SV.fast++;if(!G.quick&&G.p.hp<=G.p.mx*.2)SV.brink++}
@@ -2436,7 +2436,7 @@ function settle(){
   return{gold,gem,star,first,got,mats}}
 // 포세이돈을 이겼을 때만 얻는 것
 function posLoot(rw){if(!G.won){rw.got.push('심장 파편은 그대로 남아 있어요.');return rw}
-  if(!test||SV.shard>0)SV.shard=Math.max(0,SV.shard-1);SV.pos++;SV.scale++;SV.yo++;rw.got.push('포세이돈의 비늘 +1','요아정 +1');if(!SV.bp){SV.bp=1;rw.got.unshift('바다의 왕자의 삼지창 설계도를 얻었어요!')}keep();return rw}
+  if(!test||SV.shard>0)SV.shard=Math.max(0,SV.shard-1);SV.pos++;fWin('pos');SV.scale++;SV.yo++;rw.got.push('포세이돈의 비늘 +1','요아정 +1');if(!SV.bp){SV.bp=1;rw.got.unshift('바다의 왕자의 삼지창 설계도를 얻었어요!')}keep();return rw}
 function result(){if(WK){wkResult();return}if(DU&&DU.on){if(!DU.why)duEnd('quit');duResult();return}if(G.done)return;G.done=1;clearRun();
   mode='over';const pos=G.map==='temple',rw=pos?posLoot(G.rw||{gold:0,gem:0,star:0,got:[],mats:{}}):settleNow||settle();settleNow=null;
   $('rew').innerHTML=[['goldI',rw.gold],['gemI',rw.gem],['starI',rw.star],...Object.keys(rw.mats).map(k=>[MAT[k].i,rw.mats[k],MAT[k].n])].map(([i,n,l])=>`<div><img src="${icon(i)}" alt="${l||{goldI:'골드',gemI:'젬',starI:'별의 파편'}[i]}">+${n.toLocaleString()}</div>`).join('');
@@ -2679,10 +2679,12 @@ $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.da
 
 /* ===== 15. 최초 기록 =====
    first/{이름표} = {n: 이름, u: uid, t: 시각}. 규칙이 한 번만 쓸 수 있게 막아서, 먼저 보낸 사람의 이름이 남는다 */
-const bestOf=(m,d)=>store.get('best',{})[(m==='grass'?'':m)+DIF[d].len],FM=Object.keys(MAPS).filter(m=>!MAPS[m].hide),FD=['normal','hard','night'];
-const FST=[...FM.flatMap(m=>FD.filter(d=>minOk(m,d)).map(d=>({k:m+'_'+d,t:`${MAPS[m].n} ${DIF[d].n} 이기기`,q:()=>bestOf(m,d)>0}))),
-  {k:'aw5',o:1,i:'starI',t:'무기 각성 5까지',q:()=>IDS.some(i=>SV.aw[i]>=5)},{k:'fg10',o:1,i:'mGoo',t:'대장간 강화 +10',q:()=>IDS.some(i=>SV.fg[i]>=FGM)},{k:'syn',o:1,i:'Pprism',t:'무기 궁합 모두 찾기',q:()=>Object.keys(SYN).every(k=>k==='storm'||SV.syn[k])},{k:'hard5',o:1,i:'chestI',t:'모든 맵 어려움 이기기',q:()=>FM.every(m=>bestOf(m,'hard')>0)},
-  {k:'pos',o:1,h:1,i:'scale',t:'포세이돈 이기기',q:()=>SV.pos>0},{k:'tri',o:1,h:1,i:'tri',t:'바다의 왕자의 삼지창 만들기',q:()=>!!SV.own.tri}];
+const FM=Object.keys(MAPS).filter(m=>!MAPS[m].hide),FD=['normal','hard','night'];
+// 이름표 앞의 n_은 '이 기능이 생긴 뒤에 해낸 것'만 센다는 뜻. 해낸 순간 SV.fw에 적히고, 예전에 깬 것은 다시 깨야 인정된다
+const FK=k=>'n_'+k,fWin=k=>{SV.fw[FK(k)]=1};
+const FST=[...FM.flatMap(m=>FD.filter(d=>minOk(m,d)).map(d=>({k:FK(m+'_'+d),t:`${MAPS[m].n} ${DIF[d].n} 이기기`}))),
+  ...[{k:'aw5',i:'starI',t:'무기 각성 5까지'},{k:'fg10',i:'mGoo',t:'대장간 강화 +10'},{k:'syn',i:'Pprism',t:'무기 궁합 모두 찾기'},{k:'hard5',i:'chestI',t:'모든 맵 어려움 이기기'},{k:'pos',h:1,i:'scale',t:'포세이돈 이기기'},{k:'tri',h:1,i:'tri',t:'바다의 왕자의 삼지창 만들기'}].map(f=>({...f,k:FK(f.k),o:1}))];
+for(const f of FST)f.q=f.k===FK('hard5')?()=>FM.every(m=>SV.fw[FK(m+'_hard')]):()=>!!SV.fw[f.k];
 let fdb=store.get('first',null),fBusy=false,fErr='',fT=0,fF=0;const fPend=()=>FST.filter(f=>!(fdb&&fdb[f.k])&&f.q()),fMe=k=>!!(SV.fm[k]||(fdb&&fdb[k]&&fdb[k].u===net.uid));
 async function fSync(force){if(test||!FB.key||!nick||fBusy||['run','level','pause'].includes(mode))return;const P=fPend();if(!force&&(Date.now()-fF<2e4||(!P.length&&(!store.get('fb',null)||Date.now()-fT<18e4))))return;fBusy=true;fErr='';if(!$('rec').hidden)paintRec();const got=[];
   try{await net.auth();const D=await net.req('GET','first')||{};for(const f of P)if(!D[f.k]){try{await net.req('PUT','first/'+f.k,{n:nick,u:net.uid,t:TS});D[f.k]={n:nick,u:net.uid,t:Date.now()};got.push(f)}catch(e){const o=e.message==='deny'&&await net.req('GET','first/'+f.k);if(!o)throw e;D[f.k]=o}}
@@ -2697,8 +2699,8 @@ function fNext(){const q=fQ.shift(),el=$('fst');if(!q){fOn=false;return}fOn=true
 function openRec(){if(!FB.key)return;wake();for(const i of['lobby','page','nav','logo'])$(i).hidden=true;$('rec').hidden=false;store.set('fdot',0);$('recB').classList.remove('dot');paintRec();$('rec').scrollTop=0;if(nick)fSync(true)}
 const fDay=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일`};
 function paintRec(){const el=$('rec'),y=el.scrollTop,D=fdb||{},cell=k=>{const o=D[k];return`<div class="fc ${o?'y':''} ${o&&fMe(k)?'me':''}">${o?`${esc(o.n)}<small>${fDay(o.t)}</small>`:'아직'}</div>`};
-  el.innerHTML=`<h2>최초 기록 <small>${FST.filter(f=>D[f.k]).length}/${FST.length}</small></h2><p>가장 먼저 해낸 사람의 이름이 여기에 계속 남아요. 하나 세울 때마다 젬 30개를 받아요.</p>${fErr?`<p class="err" role="alert">${esc(fErr)}</p>`:!fdb&&fBusy?'<p>불러오는 중</p>':!nick?'<p>홈에서 이름을 정하면 기록에 도전할 수 있어요.</p>':''}
-  <h2>맵 깨기</h2><div class="fm h"><span></span>${FD.map(d=>`<span>${DIF[d].n}</span>`).join('')}</div>${FM.map(m=>`<div class="fm"><b>${MAPS[m].n.replace('아틀란티스','아틀란<br>티스')}</b>${FD.map(d=>minOk(m,d)?cell(m+'_'+d):'<div></div>').join('')}</div>`).join('')}
+  el.innerHTML=`<h2>최초 기록 <small>${FST.filter(f=>D[f.k]).length}/${FST.length}</small></h2><p>가장 먼저 해낸 사람의 이름이 여기에 계속 남아요. 하나 세울 때마다 젬 30개를 받아요. 전에 깬 맵은 다시 깨면 인정돼요.</p>${fErr?`<p class="err" role="alert">${esc(fErr)}</p>`:!fdb&&fBusy?'<p>불러오는 중</p>':!nick?'<p>홈에서 이름을 정하면 기록에 도전할 수 있어요.</p>':''}
+  <h2>맵 깨기</h2><div class="fm h"><span></span>${FD.map(d=>`<span>${DIF[d].n}</span>`).join('')}</div>${FM.map(m=>`<div class="fm"><b>${MAPS[m].n.replace('아틀란티스','아틀란<br>티스')}</b>${FD.map(d=>minOk(m,d)?cell(FK(m+'_'+d)):'<div></div>').join('')}</div>`).join('')}
   <h2 style="margin-top:14px">그 밖의 기록</h2>${FST.filter(f=>f.o).map(f=>{const o=D[f.k],hid=f.h&&!o&&!f.q();return`<div class="fo fc ${o?'y':''} ${o&&fMe(f.k)?'me':''}"><img src="${icon(hid?'lock':f.i)}" alt=""><div>${hid?'???':f.t}</div><span>${o?`${esc(o.n)}<small>${fDay(o.t)}</small>`:'아직'}</span></div>`}).join('')}
   <div class="go" style="margin-top:8px"><button class="btn" data-a="back">뒤로</button></div>`;el.scrollTop=y;place()}
 $('rec').onclick=e=>{if(e.target.closest('button'))lobby()};
@@ -2760,13 +2762,13 @@ $('page').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
   if(a==='mv')mv=v;
   if(a==='see')msee=v;
   if(a==='eq'){const i=GEAR[v].sl;SV.eq[i]=SV.eq[i]===v?null:v;ding()}
-  if(a==='aw'){const c=awCost(v);if(!c||!c[0])return;c[2]();SV.aw[v]=awL(v)+1;if(!mute&&AC)SFX.evo()}
+  if(a==='aw'){const c=awCost(v);if(!c||!c[0])return;c[2]();SV.aw[v]=awL(v)+1;if(SV.aw[v]>=5)fWin('aw5');if(!mute&&AC)SFX.evo()}
   if(a==='spd'){const q=SPD[+v];if((SV.sp||0)!==+v||SV.gem<q.g)return;SV.gem-=q.g;SV.sp=+v+1;spI=SV.sp;store.set('spd',spI);if(!mute&&AC)SFX.evo()}
   if(a==='buy'){if(SV.gem<SHOP[v]||SV.own[v])return;SV.gem-=SHOP[v];SV.own[v]=1;if(!mute&&AC)SFX.evo()}
   if(a==='fsee')fsee=v;
   if(a==='split'){if(!SV.heart)return;SV.heart--;SV.shard+=3;if(!mute&&AC)SFX.evo()}
-  if(a==='fg'){const l=SV.fg[v]||0,c=fgCost(l);if(l>=FGM||!canFg(c))return;SV.gold-=c.gold;for(const k of MK)if(c[k])SV.mats[k]-=c[k];SV.fg[v]=l+1;fgH=1.1;setTimeout(()=>{if(!mute&&AC)SFX.lvl()},1000)}
-  if(a==='craft'){if(SV.own.tri||SV.scale<TRI.scale||SV.mats.rune<TRI.rune||SV.mats.pearl<TRI.pearl||SV.gold<TRI.gold)return;SV.scale-=TRI.scale;SV.mats.rune-=TRI.rune;SV.mats.pearl-=TRI.pearl;SV.gold-=TRI.gold;SV.own.tri=1;keep();purse();paintPage();fresh(true);
+  if(a==='fg'){const l=SV.fg[v]||0,c=fgCost(l);if(l>=FGM||!canFg(c))return;SV.gold-=c.gold;for(const k of MK)if(c[k])SV.mats[k]-=c[k];SV.fg[v]=l+1;if(l+1>=FGM)fWin('fg10');fgH=1.1;setTimeout(()=>{if(!mute&&AC)SFX.lvl()},1000)}
+  if(a==='craft'){if(SV.own.tri||SV.scale<TRI.scale||SV.mats.rune<TRI.rune||SV.mats.pearl<TRI.pearl||SV.gold<TRI.gold)return;SV.scale-=TRI.scale;SV.mats.rune-=TRI.rune;SV.mats.pearl-=TRI.pearl;SV.gold-=TRI.gold;SV.own.tri=1;fWin('tri');keep();purse();paintPage();fresh(true);
     const sh=$('show');sh.style.setProperty('--q','#6fe0d8');sh.hidden=false;sh.classList.remove('boom');void sh.offsetWidth;sh.classList.add('boom');sh.innerHTML=`<div id="res" class="one"><div class="q3 nw" style="--i:0"><img src="${TRI2(1).toDataURL()}" alt=""><strong>바다의 왕자의 삼지창</strong><small>마침내 완성!</small></div></div><div class="acts"><button class="btn" id="shX">우와</button></div>`;$('shX').onclick=()=>{sh.hidden=true};if(!mute&&AC)SFX.evo();return}
   if(a==='st'){const c=statCost(v);if(SV.gold<c||lvS(v)>=STAT[v].max)return;SV.gold-=c;SV.st[v]=lvS(v)+1;ding()}
   if(a==='pull'){doPull(+v);return}

@@ -1634,8 +1634,8 @@ let test=!PUB&&store.get('testmode',false),SV;
 function loadSave(){SV=Object.assign(blank(),store.get(test?'save-t':'save',null)||(test?{gold:60000,gem:3000,star:6000,mats:{goo:60,bark:60,pearl:60,sting:60,rune:60},heart:2,shard:3}:{}));SV.mats={goo:0,bark:0,pearl:0,sting:0,rune:0,...SV.mats};if(!SV.mw.sea&&Object.keys(store.get('best',{})).some(k=>k.startsWith('sea')))SV.mw.sea=1;if(!test&&SV.boss&&!SV.win.normal&&store.get('best',{})[360])SV.win.normal=1}
 function keep(){store.set(test?'save-t':'save',SV)}
 loadSave();
-// 온라인 대결에 쓰는 Firebase. 비어 있으면 대결 단추가 숨는다
-const FB={key:'',db:''};let DU=null;const fair=()=>!!(DU&&DU.on);
+// 온라인 대결에 쓰는 Firebase. 이 값은 공개돼도 괜찮고, 막는 일은 database.rules.json이 한다. 비어 있으면 대결 단추가 숨는다
+const FB=PUB||location.protocol==='file:'?{key:'AIzaSyAmxGG2etyRiGcV3XnmBO_v19MrSU_2my4',db:'https://yjsurvival-default-rtdb.asia-southeast1.firebasedatabase.app'}:{key:'',db:''};let DU=null;const fair=()=>!!(DU&&DU.on);
 const own=id=>test||!!SV.own[id],lvS=k=>fair()?0:SV.st[k]||0,awL=id=>fair()?0:SV.aw[id]||0,gearL=k=>!fair()&&SV.eq.includes(k)?SV.gear[k]||0:0;
 const ownN=()=>Object.keys(SV.own).length,slots=()=>fair()?4:4+lvS('slot')+(ownN()>=10?1:0);
 const srcOf=id=>TOP.includes(id)?'top':MID.includes(id)?'mid':SHOP[id]?'shop':COND[id]?'cond':id==='pistol'?'base':'hide';
@@ -2464,7 +2464,7 @@ const LIVES=3,ATK={swarm:{n:'떼 보내기',t:'적 한 무리가 에워싸요'},
 const atkI={};function atkIcon(k){if(!atkI[k]){const c={swarm:()=>S.bat[0],elite:()=>S.elite,slow:()=>S.mGoo,rain:ballS,dark:()=>art(26,20,a=>{const R=['#2a2744','#46427a','#6c68a8'];a.ell(8,12,7,6,R);a.ell(18,12,7,6,R);a.ell(13,8,8,7,R);a.poly([[12,12],[17,12],[14,16],[17,16],[10,20],[12,16],[9,16]],['#ffcf4a'],{ol:INK})})}[k]();atkI[k]=c.toDataURL()}return atkI[k]}
 // ---- Firebase REST
 const net={tok:'',uid:'',exp:0,
-  async auth(){if(net.tok&&Date.now()<net.exp-6e5)return;const s=store.get('fb',null),J=async(u,b,h)=>{const r=await fetch(u+'?key='+FB.key,{method:'POST',headers:{'Content-Type':h},body:b});if(!r.ok)throw new Error('auth');return r.json()};
+  async auth(){if(net.tok&&Date.now()<net.exp-6e5)return;const s=store.get('fb',null),J=async(u,b,h)=>{const r=await fetch(u+'?key='+FB.key,{method:'POST',headers:{'Content-Type':h},body:b});if(!r.ok)throw new Error('로그인이 안 돼요. Firebase에서 익명 로그인이 켜져 있는지 확인해 봐요.');return r.json()};
     let d=null;if(s&&s.rt)try{d=await J(FB.tk||'https://securetoken.googleapis.com/v1/token','grant_type=refresh_token&refresh_token='+encodeURIComponent(s.rt),'application/x-www-form-urlencoded');net.tok=d.id_token;net.uid=d.user_id;store.set('fb',{rt:d.refresh_token})}catch{d=null}
     if(!d){d=await J(FB.id||'https://identitytoolkit.googleapis.com/v1/accounts:signUp','{"returnSecureToken":true}','application/json');net.tok=d.idToken;net.uid=d.localId;store.set('fb',{rt:d.refreshToken})}net.exp=Date.now()+36e5},
   url:p=>`${FB.db}/${p}.json?auth=${net.tok}`,

@@ -2516,7 +2516,8 @@ function draw(){
   for(const r of G.ring){if(r.spout){const k=r.t/r.d,h=Math.sin(k*Math.PI)*(r.big?62:40)|0;if(r.k){eruptDraw(r,k);continue}if(r.big){const w=11+Math.sin(k*Math.PI)*3;glow(r.x,r.y-h*.5,34,'#2f90d0',.8);for(let i=0;i<7;i++){const t=i/7*TAU+.3;dot(r.x+Math.cos(t)*(16+k*8),r.y+Math.sin(t)*(7+k*3),i%2?3:4,'#dff6ff')}cx.fillStyle=INK;cx.fillRect(r.x-w-1|0,r.y-h|0,w*2+2|0,h);cx.fillStyle='#1d57a8';cx.fillRect(r.x-w|0,r.y-h|0,w*2|0,h);cx.fillStyle='#3a8ee0';cx.fillRect(r.x-w|0,r.y-h|0,w*1.5|0,h);cx.fillStyle='#8fd8ff';cx.fillRect(r.x-w+2|0,r.y-h|0,w*.7|0,h);cx.fillStyle='#fff';for(let i=0;i<8;i++){const y=((i*13+k*190)%Math.max(8,h));cx.fillRect(r.x-w+3+(i*7%Math.round(w*1.6))|0,r.y-y|0,2,6)}for(let i=0;i<7;i++)dot(r.x+(i-3)*5.4,r.y-h+Math.abs(i-3)*2+Math.sin(k*20+i)*2,i%2?6:7,INK);for(let i=0;i<7;i++)dot(r.x+(i-3)*5.4,r.y-h+Math.abs(i-3)*2+Math.sin(k*20+i)*2,i%2?5:6,i%2?'#cfefff':'#fff');continue}cx.fillStyle='#2f7fc4';cx.fillRect(r.x-6|0,r.y-h|0,12,h);cx.fillStyle='#5bbcf5';cx.fillRect(r.x-4|0,r.y-h|0,7,h);cx.fillStyle='#fff';cx.fillRect(r.x-6|0,r.y-h-3|0,12,4);continue}const k=r.t/r.d,q=lerp(r.r,r.to,1-(1-k)**2);cx.globalAlpha=1-k;if(r.fill){cx.fillStyle='#fff4dc';cx.beginPath();cx.ellipse(r.x,r.y,q*.8,q*.7,0,0,TAU);cx.fill()}ringPx(r.x,r.y,q,r.c,2);cx.globalAlpha=1}
   for(const f of G.fx){cx.fillStyle=f.c;const s=f.t>f.l*.65?Math.max(1,f.s-1):f.s;cx.fillRect(Math.round(f.x-s/2),Math.round(f.y-s/2),s,s)}
   for(const b of G.eb)ebDraw(b);
-  if(!G.lobby){const x=Math.round(p.x)-11,y=Math.round(p.y)+11;cx.fillStyle=INK;cx.fillRect(x,y,22,4);cx.fillStyle=p.hp/p.mx<.35?'#e2434b':'#7dff9a';cx.fillRect(x+1,y+1,Math.ceil(20*p.hp/p.mx),2)}
+  if(!G.lobby){const x=Math.round(p.x)-11,y=Math.round(p.y)+11;// 20% 이하면 깜빡인다 (주사위와 동전 해금 조건과 같은 기준). 움직임 줄이기를 켠 사람에게는 노란 테두리로만 보여 준다
+    const dng=p.hp>0&&p.hp<=p.mx*.2,bk=dng&&!calm&&(performance.now()/160|0)%2;if(dng){cx.fillStyle=bk?'#fff':'#ffcf4a';cx.fillRect(x-1,y-1,24,6)}cx.fillStyle=INK;cx.fillRect(x,y,22,4);cx.fillStyle=bk?'#fff':p.hp/p.mx<.35?'#e2434b':'#7dff9a';cx.fillRect(x+1,y+1,Math.ceil(20*p.hp/p.mx),2)}
   for(const n of G.num){cx.globalAlpha=n.t>.42?.5:1;drawNum(n.n,n.c,n.z,n.x,n.y);cx.globalAlpha=1}
   drawOver();if(G.map==='forest'||G.map==='desert')landOver(X,Y);else if(G.map!=='grass')deepOver(X,Y);
   cx.restore();
@@ -2902,6 +2903,7 @@ function paintRank(){const M=minOk(rkM||'grass',rkD)?rkM||'grass':'grass',q=M+'_
 /* ===== 17. 업데이트 소식 =====
    새 소식은 맨 위에 넣는다. 줄 앞 글자: + 새로 생김, ~ 바뀜, ! 고침 */
 const LOG=[
+  {v:'1.9.1',d:'12월 28일',t:'위험할 때 깜빡이는 체력',i:'heart',l:['+체력이 20% 이하면 체력 막대가 깜빡여요.']},
   {v:'1.9',d:'12월 28일',t:'아틀란티스 보스 새 모습',i:'mRune',l:['~가라앉은 수호상을 처음부터 다시 그렸어요. 체력이 줄수록 부서지면서 분노해요.','~약점인 태양 핵이 몸에 안 가려져요.']},
   {v:'1.8',d:'12월 28일',t:'보스도 같이 멈춰요',i:'note',l:['!시간을 멈췄을 때 보스가 먼저 풀려 움직이던 것을 고쳤어요. 이제 끝까지 같이 멈춰요.','~보스 앞에서는 시간이 2초쯤만 멈춰요.','+바뀐 것을 볼 수 있는 업데이트 소식']},
   {v:'1.7',d:'12월 28일',t:'모래시계 조정과 새 단장',i:'glass',l:['~멈춘 모래시계: 멈춘 동안 스킬이 안 차고, 아무리 줄여도 6초는 쉬어요. 판 시계도 같이 멈춰요.','~멈춘 모래시계: 터지는 데미지가 80%에서 60%로 줄고, 기본 데미지는 조금 올랐어요.','+아래 메뉴에 그림이 생기고, 적 총알과 블랙홀, 멈춘 시계를 새로 그렸어요.','!시간을 멈춰도 물기둥과 함정에 맞던 것','!과속 부품을 끼우면 주무기 스킬이 일찍 끝나던 것']},

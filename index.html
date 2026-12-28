@@ -1609,7 +1609,9 @@ const euro=n=>{const c=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(c===0||c==
 const CH=id=>[0,{t:`${euro(DEF[id].n)} 1,000마리 처치`,g:1000,v:c=>c.k},{t:'한 번 진화시키기',g:1,v:c=>c.e},{t:'주무기로 보스 처치',g:1,v:c=>c.m},{t:`${euro(DEF[id].n)} 6,000마리 처치`,g:6000,v:c=>c.k},{t:'이 무기 하나만 들고 보통 난이도 이상 승리',g:1,v:c=>c.s}];
 const AWG=[0,60,90,120,160,220],AWM=[0,1,1,2,2,3],AWP=[0,400,800,1500,2500,4000];
 const blank=()=>({gold:0,gem:0,star:0,own:{pistol:1},aw:{},dup:{},gear:{},eq:[null,null,null],st:{},p5:0,p4:0,guar:false,pulls:0,tk:0,nh:0,boss:0,fast:0,brink:0,ch:{},evo:{},syn:{},pt:{},close:0,bombs:0,win:{},mats:{goo:0,bark:0,pearl:0,sting:0,rune:0},mw:{},fg:{},heart:0,shard:0,bp:0,scale:0,yo:0,seaK:0,hk:0,pos:0,day:'',runs:0});
-let test=store.get('testmode',false),SV;
+// 친구들이 하는 주소(github.io)에서는 시험 모드를 끈다
+const PUB=/\.github\.io$/.test(location.hostname);
+let test=!PUB&&store.get('testmode',false),SV;
 function loadSave(){SV=Object.assign(blank(),store.get(test?'save-t':'save',null)||(test?{gold:60000,gem:3000,star:6000,mats:{goo:60,bark:60,pearl:60,sting:60,rune:60},heart:2,shard:3}:{}));SV.mats={goo:0,bark:0,pearl:0,sting:0,rune:0,...SV.mats};if(!SV.mw.sea&&Object.keys(store.get('best',{})).some(k=>k.startsWith('sea')))SV.mw.sea=1;if(!test&&SV.boss&&!SV.win.normal&&store.get('best',{})[360])SV.win.normal=1}
 function keep(){store.set(test?'save-t':'save',SV)}
 loadSave();
@@ -2432,8 +2434,8 @@ function openSetup(){if(!nick){const n=$('nick');n.classList.remove('ask');void 
 $('mute').onclick=()=>{mute=!mute;store.set('mute',mute);wake();if(master)master.gain.value=mute?0:.5;paintLobby()};
 $('contB').onclick=resumeRun;$('start').onclick=openSetup;$('sally').onclick=start;$('back').onclick=()=>{$('setup').hidden=true;$('nav').hidden=false;goTab('go')};$('again').onclick=start;$('relobby').onclick=openSetup;$('homeB').onclick=lobby;$('quit').onclick=()=>{$('pause').hidden=true;G.won=false;G.end=1;result()};$('pullB').onclick=()=>{lobby();goTab('pull')};$('resume').onclick=resume;$('pauseB').onclick=pause;
 
-// 제목을 빠르게 다섯 번 누르면 시험 모드(모든 무기, 넉넉한 재화, 따로 저장)
-let taps=[];$('logo').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<1800);taps.push(t);if(taps.length>=5){taps=[];test=!test;store.set('testmode',test);loadSave();sel=sel.filter(own).slice(0,slots());if(!sel.length)sel=['pistol'];see=test?'tri':sel[0];if(!difOpen(dif))dif='normal';if(!mapOpen(map)||!minOk(map,dif))map='grass';dseen=dif;mseen=map;wake();save();purse();if(!mute&&AC)SFX.evo()}};
+// 만드는 사람용 시험 모드
+let taps=[];$('logo').onclick=()=>{if(PUB)return;const t=performance.now();taps=taps.filter(x=>t-x<1800);taps.push(t);if(taps.length>=5){taps=[];test=!test;store.set('testmode',test);loadSave();sel=sel.filter(own).slice(0,slots());if(!sel.length)sel=['pistol'];see=test?'tri':sel[0];if(!difOpen(dif))dif='normal';if(!mapOpen(map)||!minOk(map,dif))map='grass';dseen=dif;mseen=map;wake();save();purse();if(!mute&&AC)SFX.evo()}};
 /* ===== 10-1. 홈 화면 탭 ===== */
 let tab='go',mv='w',msee='pistol',gsee=null;
 const cost=(i,n)=>`<span class="cost"><img src="${icon(i)}" alt="">${n.toLocaleString()}</span>`;
@@ -2530,7 +2532,7 @@ function loop(t){requestAnimationFrame(loop);if(hold)return;let dt=Math.min(.1,(
   if(mode==='run'){hud(dt);if((snT+=dt)>4)snapRun()}draw()}
 lobby();requestAnimationFrame(loop);
 // 자동 점검용
-window.__t={packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
+if(!PUB)window.__t={packRun,unpackRun,snapRun,resumeRun,savedRun,get G(){return G},get mode(){return mode},get opts(){return opts},step,draw,hud,choose,useSkill,start,key,set hold(v){hold=v},get SV(){return SV},set SV(v){SV=v},roll,settle,goTab,own,keep,blank,set test(v){test=v;loadSave()},SYN,PART,DIF,MAPS,spawnBoss,enterTemple,openDoor,bossDown,setMap(m){map=m;mseen=m},swap,swapTo,hudW,openSetup,addPart,openPart,wname,startEv,openAltar,setSel(s,l){nick=nick||'시험';for(const i of s)SV.own[i]=1;sel=s;see=s[0];dif={240:'easy',360:'normal',480:'hard',600:'night'}[l]||dif},evolve,DEF};
 }
 </script>
 </body>
